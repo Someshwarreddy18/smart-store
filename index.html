@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Smart Store" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Smart Store</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 id="storeTitle">Smart Store</h1>
+      <p>Price checker & inventory</p>
+    </div>
+    <div id="onlineBadge" class="badge">Online</div>
+  </header>
+
+  <main>
+    <section id="checkPage" class="page active">
+      <div class="hero-card">
+        <div class="hero-icon">▦</div>
+        <h2>Check a price</h2>
+        <p>Scan the barcode with the phone camera, a USB scanner, or type it.</p>
+        <button id="scanBtn" class="primary big">📷 Scan barcode</button>
+      </div>
+
+      <div id="scannerCard" class="card hidden">
+        <div class="row between">
+          <div>
+            <h3>Camera scanner</h3>
+            <p class="muted no-margin">Point the camera at the UPC/EAN barcode.</p>
+          </div>
+          <button id="closeScannerBtn" class="ghost">Close</button>
+        </div>
+        <div id="reader"></div>
+      </div>
+
+      <div class="card">
+        <label for="barcodeInput">Barcode</label>
+        <div class="row">
+          <input id="barcodeInput" inputmode="numeric" autocomplete="off" placeholder="Scan or type barcode" />
+          <button id="lookupBtn" class="secondary">Check</button>
+        </div>
+        <p class="hint">On a computer, click here once and a normal USB barcode scanner can type the barcode automatically.</p>
+      </div>
+
+      <div id="result"></div>
+
+      <div class="card">
+        <label for="quickSearch">Search saved products</label>
+        <input id="quickSearch" autocomplete="off" placeholder="Coke, Red Bull, milk..." />
+        <div id="searchResults" class="list compact"></div>
+      </div>
+    </section>
+
+    <section id="productsPage" class="page">
+      <div class="section-title">
+        <div>
+          <h2>Products</h2>
+          <p id="productCount">0 products</p>
+        </div>
+        <button id="addProductBtn" class="primary">+ Add</button>
+      </div>
+      <input id="productSearch" autocomplete="off" placeholder="Search name, brand, category or barcode" />
+      <div id="productList" class="list"></div>
+    </section>
+
+    <section id="stockPage" class="page">
+      <div class="section-title">
+        <div>
+          <h2>Inventory</h2>
+          <p>Track stock now; future POS sales will use the same inventory.</p>
+        </div>
+      </div>
+      <div id="inventorySummary" class="stats"></div>
+      <div class="card">
+        <div class="row between">
+          <h3>Low stock</h3>
+          <span class="muted">Threshold is per product</span>
+        </div>
+        <div id="lowStockList" class="list compact"></div>
+      </div>
+      <div class="card">
+        <h3>All inventory</h3>
+        <div id="inventoryList" class="list compact"></div>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <h3>Recent stock activity</h3>
+          <button id="clearHistoryBtn" class="ghost small">Clear history</button>
+        </div>
+        <div id="movementList" class="list compact"></div>
+      </div>
+    </section>
+
+    <section id="morePage" class="page">
+      <div class="section-title">
+        <div>
+          <h2>Store & backup</h2>
+          <p>Everything entered now can move into the future POS without re-entering products.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Store settings</h3>
+        <label for="storeNameInput">Store name</label>
+        <input id="storeNameInput" placeholder="My Convenience Store" />
+        <button id="saveSettingsBtn" class="secondary full top-gap">Save settings</button>
+      </div>
+
+      <div class="card">
+        <h3>Install on phone</h3>
+        <p class="muted">After publishing this app on HTTPS, use your browser's “Add to Home Screen” option. It will open like an app.</p>
+        <button id="installBtn" class="secondary full hidden">Install Smart Store</button>
+      </div>
+
+      <div class="card">
+        <h3>Backup</h3>
+        <p class="muted">Backup includes products, store prices, inventory, stock history and reserved future sales data.</p>
+        <button id="exportBtn" class="secondary full">Download full backup</button>
+        <label for="importFile" class="file-label top-gap">Restore backup</label>
+        <input id="importFile" type="file" accept="application/json,.json" />
+      </div>
+
+      <div class="card future-card">
+        <h3>Future POS — same app, same data</h3>
+        <p class="muted">Later we will enable billing, cart, tax, receipt printer, cash/card tracking and daily close on the computer. The product IDs, barcodes, prices and inventory created now are already stored in the data model those features will use.</p>
+      </div>
+
+      <div class="card danger-zone">
+        <h3>Reset this device</h3>
+        <p class="muted">Export a backup first. This deletes all Smart Store data stored on this device.</p>
+        <button id="resetBtn" class="danger full">Delete all local data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="checkPage">⌕<span>Check</span></button>
+    <button class="nav-btn" data-target="productsPage">▤<span>Products</span></button>
+    <button class="nav-btn" data-target="stockPage">▥<span>Stock</span></button>
+    <button class="nav-btn" data-target="morePage">⚙<span>More</span></button>
+  </nav>
+
+  <div id="productModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="row between">
+        <div>
+          <h2 id="modalTitle">Add product</h2>
+          <p id="lookupStatus" class="muted no-margin"></p>
+        </div>
+        <button id="modalClose" class="ghost">✕</button>
+      </div>
+      <form id="productForm">
+        <input id="productId" type="hidden" />
+        <label for="formBarcode">Barcode *</label>
+        <input id="formBarcode" inputmode="numeric" required />
+
+        <label for="formName">Product name *</label>
+        <input id="formName" required placeholder="Coca-Cola 20 oz" />
+
+        <div class="two-col">
+          <div>
+            <label for="formBrand">Brand</label>
+            <input id="formBrand" placeholder="Coca-Cola" />
+          </div>
+          <div>
+            <label for="formSize">Size</label>
+            <input id="formSize" placeholder="20 fl oz" />
+          </div>
+        </div>
+
+        <label for="formCategory">Category</label>
+        <input id="formCategory" placeholder="Beverages" />
+
+        <div class="two-col">
+          <div>
+            <label for="formPrice">Selling price *</label>
+            <input id="formPrice" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="2.49" />
+          </div>
+          <div>
+            <label for="formCost">Cost price</label>
+            <input id="formCost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1.50" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="formStock">Current stock</label>
+            <input id="formStock" type="number" inputmode="numeric" min="0" step="1" value="0" />
+          </div>
+          <div>
+            <label for="formThreshold">Low-stock alert</label>
+            <input id="formThreshold" type="number" inputmode="numeric" min="0" step="1" value="5" />
+          </div>
+        </div>
+
+        <label>Product image</label>
+        <div class="image-controls">
+          <input id="formImage" type="url" placeholder="Image URL from free product database" />
+          <label class="secondary photo-button" for="photoFile">📷 Take/upload photo</label>
+          <input id="photoFile" class="hidden" type="file" accept="image/*" capture="environment" />
+        </div>
+        <img id="imagePreview" class="image-preview hidden" alt="Product preview" />
+
+        <div class="actions top-gap">
+          <button id="deleteProductBtn" type="button" class="danger hidden">Delete</button>
+          <button type="button" id="cancelProductBtn" class="secondary">Cancel</button>
+          <button type="submit" class="primary">Save product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="stockModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-sheet small-sheet">
+      <div class="row between">
+        <h2>Update stock</h2>
+        <button id="stockModalClose" class="ghost">✕</button>
+      </div>
+      <div id="stockProductInfo" class="stock-product-info"></div>
+      <label for="stockType">Reason</label>
+      <select id="stockType">
+        <option value="RECEIVE">Received delivery</option>
+        <option value="DAMAGE">Damaged / expired</option>
+        <option value="ADJUST">Manual adjustment</option>
+        <option value="OPENING">Opening count</option>
+      </select>
+      <label for="stockQty">Quantity</label>
+      <input id="stockQty" type="number" inputmode="numeric" min="0" step="1" value="1" />
+      <label for="stockNote">Note</label>
+      <input id="stockNote" placeholder="Optional note" />
+      <div class="actions top-gap">
+        <button type="button" id="cancelStockBtn" class="secondary">Cancel</button>
+        <button type="button" id="applyStockBtn" class="primary">Update stock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
